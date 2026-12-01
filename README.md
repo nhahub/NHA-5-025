@@ -1,34 +1,37 @@
 
-# 🚗 Car Maintenance Analytics & Prediction System
+# 🚗 # Car Fault Analysis & Prediction System
 
-An end-to-end data-driven automotive maintenance project that combines Data Engineering, Machine Learning, and Business Intelligence to analyze vehicle maintenance data, predict potential vehicle issues, and provide actionable insights through interactive dashboards.
+An end-to-end, batch-based automotive data analytics project that combines Data Engineering, Machine Learning, and Business Intelligence to analyze vehicle sensor data, investigate factors associated with common car faults, and predict potential fault types using machine learning models.
 
-The project focuses on building a complete data pipeline, transforming raw automotive datasets into structured and reliable data, and leveraging machine learning models to support predictive maintenance and data-driven decision-making.
+The project focuses on building a complete batch data pipeline to transform raw automotive datasets into clean, structured, and reliable data. The processed data is then used to explore fault-related patterns, identify important vehicle parameters associated with different fault types, and develop machine learning models for fault classification.
 
 ---
 
 ## 📌 Project Overview
 
-Vehicle maintenance is essential for ensuring vehicle reliability, safety, and performance. Traditional maintenance approaches often rely on fixed service intervals or reactive repairs after a failure occurs.
+Understanding the factors behind vehicle faults is essential for improving vehicle reliability, safety, and maintenance decisions. Different vehicle conditions and sensor readings can provide valuable indicators of potential mechanical or engine-related issues.
 
-This project aims to explore how data analytics and machine learning can help identify maintenance patterns, analyze vehicle conditions, and predict potential maintenance needs.
+This project aims to explore the relationship between vehicle parameters and different fault types through data engineering, analytics, and machine learning.
 
-The system will process automotive datasets through an ETL pipeline, store the transformed data in a data warehouse, apply machine learning models for predictive analysis, and visualize the results using Power BI dashboards.
+The system processes historical automotive datasets using a batch processing approach. Raw data goes through an ETL pipeline involving data ingestion, cleaning, transformation, and validation before being stored in a structured data warehouse.
 
-The project is designed to be extensible, with the possibility of integrating real-time vehicle data through an OBD-II device in the future.
+The processed data is then analyzed to identify patterns and relationships between vehicle conditions, sensor readings, and fault categories. Machine learning models are applied to predict the most likely fault type based on the available vehicle data.
+
+Interactive Power BI dashboards provide insights into fault distributions, contributing factors, sensor behavior, and vehicle conditions, helping users better understand common automotive issues and their associated indicators.
 
 ---
 
 ## 🎯 Project Objectives
 
-- Build an end-to-end ETL pipeline for automotive datasets.
-- Clean, transform, and validate raw vehicle maintenance data.
-- Design and implement a data warehouse for analytical workloads.
-- Apply machine learning models to predict vehicle maintenance needs or potential failures.
-- Develop interactive Power BI dashboards to visualize vehicle performance and maintenance insights.
-- Explore the integration of real-time vehicle data using an OBD-II device as a future enhancement.
-
-The implementation of OBD-II integration will depend on hardware availability, vehicle compatibility, and the ability to collect reliable data.
+- Build an end-to-end batch ETL pipeline for automotive datasets.
+- Ingest historical vehicle sensor data and fault-related records from different sources.
+- Clean, transform, and validate raw data to ensure consistency and reliability.
+- Design and implement a data warehouse optimized for analytical workloads.
+- Analyze relationships between vehicle parameters and different fault categories.
+- Identify important sensor readings and vehicle conditions associated with common faults.
+- Develop machine learning classification models to predict potential fault types based on vehicle data.
+- Build interactive Power BI dashboards to visualize fault distributions, contributing factors, and analytical findings.
+- Create a scalable batch processing workflow that supports processing additional datasets as they become available.
 
 ---
 
