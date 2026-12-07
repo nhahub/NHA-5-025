@@ -34,7 +34,7 @@ Finally, interactive Power BI dashboards provide analytical insights into vehicl
 - Develop Machine Learning classification models to predict potential vehicle fault types.
 - Create interactive Power BI dashboards to visualize vehicle conditions, fault distributions, and relevant analytical insights.
 - Support better maintenance decisions through data-driven fault analysis and diagnosis.
-![test](./OBD Vehicle Health Data Pipeline_infograph.png)
+![OBD Project Roadmap](images/obd-roadmap.png)
 ## 👥 Team
 
 1. Farida Sherif
