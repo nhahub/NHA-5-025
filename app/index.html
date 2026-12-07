@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vehicle Fault Type Classifier</title>
+<style>
+  :root {
+    --bg: #f6f7f6; --card: #ffffff; --text: #1c1c1a; --muted: #5f5e5a; --border: #d9ddd9;
+    --accent: #0f6e56; --accent-soft: #e1f5ee; --danger: #a32d2d; --danger-soft: #fcebeb;
+    --warn-soft: #faeeda; --warn-text: #633806; --bar: #b4b2a9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151615; --card: #1f2120; --text: #ecece8; --muted: #a8a7a0; --border: #3a3d3b;
+      --accent: #5dcaa5; --accent-soft: #04342c; --danger: #f09595; --danger-soft: #501313;
+      --warn-soft: #412402; --warn-text: #fac775; --bar: #5f5e5a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.6; }
+  main { max-width: 860px; margin: 0 auto; padding: 28px 18px 60px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  h2 { font-size: 18px; margin: 0 0 6px; }
+  p { margin: 6px 0; }
+  .sub { color: var(--muted); margin-bottom: 18px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+          padding: 18px; margin: 16px 0; }
+  .note { background: var(--warn-soft); color: var(--warn-text); border-radius: 8px;
+          padding: 10px 14px; font-size: 14px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+  select, input[type=file] { flex: 1 1 260px; padding: 9px 10px; border-radius: 8px;
+          border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 15px; }
+  button { padding: 9px 18px; border-radius: 8px; border: 0; background: var(--accent);
+           color: #fff; font-size: 15px; cursor: pointer; }
+  @media (prefers-color-scheme: dark) { button { color: #04342c; } }
+  button.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+  button:disabled { opacity: .5; cursor: wait; }
+  .error { color: var(--danger); background: var(--danger-soft); border-radius: 8px;
+           padding: 8px 12px; margin-top: 10px; font-size: 14px; }
+  .result { margin-top: 14px; }
+  .badge { display: inline-block; padding: 4px 14px; border-radius: 999px; font-weight: 600;
+           background: var(--accent-soft); color: var(--accent); font-size: 18px; }
+  .bars { margin-top: 12px; }
+  .bar-line { display: grid; grid-template-columns: 130px 1fr 56px; gap: 10px; align-items: center;
+              font-size: 14px; margin: 5px 0; }
+  .bar-track { background: var(--bg); border-radius: 6px; height: 14px; overflow: hidden;
+               border: 1px solid var(--border); }
+  .bar-fill { height: 100%; background: var(--bar); }
+  .bar-fill.top { background: var(--accent); }
+  .match { margin-top: 10px; font-size: 14px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; margin-top: 12px; }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; }
+  .scroll { overflow-x: auto; }
+  ul { margin: 6px 0; padding-left: 20px; }
+  code { background: var(--bg); padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Vehicle Fault Type Classifier</h1>
+  <p class="sub">Predicts whether a vehicle is running normally or has a cooling, lean mixture or misfire fault, from its recent sensor behaviour.</p>
+  <div class="note">Demo model trained on <strong>synthetic</strong> OBD-II data from 3 cars. It shows the pipeline end to end; it is not validated on real vehicles.</div>
+
+  <section class="card">
+    <h2>1. Try a sample reading</h2>
+    <p class="sub">Pick a held-out test reading. The model sees only the sensor features, and the real label is shown after the prediction.</p>
+    <div class="row">
+      <select id="sample-select" aria-label="Sample reading"></select>
+      <button id="predict-sample">Predict</button>
+    </div>
+    <div id="sample-error"></div>
+    <div id="sample-result" class="result"></div>
+  </section>
+
+  <section class="card">
+    <h2>2. Upload a features CSV</h2>
+    <p class="sub">One row per reading. The file needs every feature column listed in the model info (up to <span id="max-rows">200</span> rows).</p>
+    <div class="row">
+      <input type="file" id="csv-file" accept=".csv,text/csv" aria-label="CSV file">
+      <button id="predict-csv">Predict</button>
+      <button id="download-example" class="secondary">Download example CSV</button>
+    </div>
+    <div id="csv-error"></div>
+    <div id="csv-result" class="result"></div>
+  </section>
+
+  <section class="card">
+    <h2>3. About the model</h2>
+    <div id="model-info">Loading...</div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const pct = (x) => (x * 100).toFixed(1) + "%";
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+async function api(path, options) {
+  const response = await fetch(path, options);
+  let data = {};
+  try { data = await response.json(); } catch (e) { /* not JSON */ }
+  if (!response.ok) throw new Error(data.error || "Request failed (" + response.status + ")");
+  return data;
+}
+function showError(targetId, message) { $(targetId).innerHTML = message ? '<div class="error">' + esc(message) + "</div>" : ""; }
+
+function barsHtml(probabilities, topName) {
+  return '<div class="bars">' + Object.entries(probabilities)
+    .sort((a, b) => b[1] - a[1])
+    .map(([name, p]) => '<div class="bar-line"><span>' + esc(name) + '</span><div class="bar-track">' +
+      '<div class="bar-fill ' + (name === topName ? "top" : "") + '" style="width:' + (p * 100).toFixed(1) + '%"></div></div>' +
+      "<span>" + pct(p) + "</span></div>").join("") + "</div>";
+}
+
+async function loadPage() {
+  try {
+    const [info, samples] = await Promise.all([api("/api/info"), api("/api/samples")]);
+    $("max-rows").textContent = info.max_csv_rows;
+    $("sample-select").innerHTML = samples.map((s) =>
+      '<option value="' + s.id + '">Sample ' + s.id + (s.vehicle_id ? " · " + esc(s.vehicle_id) : "") +
+      (s.ts ? " · " + esc(s.ts) : "") + "</option>").join("");
+    const m = info.metrics || {};
+    const metricLine = m.test_macro_f1 !== undefined
+      ? "<li>Test macro-F1: <strong>" + Number(m.test_macro_f1).toFixed(3) + "</strong> &middot; accuracy: <strong>" +
+        Number(m.test_accuracy).toFixed(3) + "</strong> (held-out time blocks of the same 3 cars)</li>" : "";
+    $("model-info").innerHTML =
+      "<ul><li>Classes: " + info.classes.map((c) => "<code>" + esc(c) + "</code>").join(" ") + "</li>" +
+      "<li>Input: <strong>" + info.feature_count + "</strong> rolling sensor features per reading (means, spreads, trends over 1, 5 and 15 minutes)</li>" +
+      metricLine + "</ul>" +
+      "<p>With only 3 cars and one fault type per car, scores can reflect differences between the cars as well as the faults. Treat them as a pipeline demo.</p>" +
+      '<details><summary>Feature names</summary><p style="font-size:12px;word-break:break-word">' +
+      info.features.map((f) => "<code>" + esc(f) + "</code>").join(" ") + "</p></details>";
+  } catch (error) {
+    $("model-info").textContent = "Could not load the model: " + error.message;
+  }
+}
+
+$("predict-sample").addEventListener("click", async () => {
+  const button = $("predict-sample");
+  showError("sample-error", ""); $("sample-result").innerHTML = "";
+  button.disabled = true;
+  try {
+    const result = await api("/api/predict", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sample_id: Number($("sample-select").value) })
+    });
+    const verdict = result.actual
+      ? '<p class="match">Actual label: <strong>' + esc(result.actual) + "</strong> — " +
+        (result.actual === result.predicted ? "the model got it right." : "the model got it wrong.") + "</p>" : "";
+    $("sample-result").innerHTML = '<span class="badge">' + esc(result.predicted) + "</span> " +
+      '<span class="sub">confidence ' + pct(result.confidence) + "</span>" +
+      barsHtml(result.probabilities, result.predicted) + verdict;
+  } catch (error) { showError("sample-error", error.message); }
+  button.disabled = false;
+});
+
+$("predict-csv").addEventListener("click", async () => {
+  const button = $("predict-csv");
+  showError("csv-error", ""); $("csv-result").innerHTML = "";
+  const file = $("csv-file").files[0];
+  if (!file) { showError("csv-error", "Choose a CSV file first."); return; }
+  button.disabled = true;
+  try {
+    const form = new FormData(); form.append("file", file);
+    const data = await api("/api/predict-csv", { method: "POST", body: form });
+    const counts = {};
+    data.results.forEach((r) => { counts[r.predicted] = (counts[r.predicted] || 0) + 1; });
+    const summary = Object.entries(counts).map(([name, n]) => "<code>" + esc(name) + "</code> " + n).join(" &nbsp; ");
+    $("csv-result").innerHTML = "<p>" + data.results.length + " rows predicted: " + summary + "</p>" +
+      '<div class="scroll"><table><thead><tr><th>Row</th><th>Prediction</th><th>Confidence</th></tr></thead><tbody>' +
+      data.results.map((r) => "<tr><td>" + r.row + "</td><td>" + esc(r.predicted) + "</td><td>" + pct(r.confidence) + "</td></tr>").join("") +
+      "</tbody></table></div>";
+  } catch (error) { showError("csv-error", error.message); }
+  button.disabled = false;
+});
+
+$("download-example").addEventListener("click", () => { window.location.href = "/api/example.csv"; });
+
+loadPage();
+</script>
+</body>
+</html>
