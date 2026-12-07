@@ -45,3 +45,4 @@ Finally, interactive Power BI dashboards provide analytical insights into vehicl
   />
 </p>
 
+Try Our model yourself through : https://faultclassification-ba2i54reg-halahraey-6134.vercel.app
