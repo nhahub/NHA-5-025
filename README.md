@@ -45,9 +45,3 @@ Finally, interactive Power BI dashboards provide analytical insights into vehicl
   />
 </p>
 
-## 👥 Team
-
-1. Farida Sherif
-2. Habiba Dawood
-3. Jana Elmanzalawy
-4. Hala Mahmoud
