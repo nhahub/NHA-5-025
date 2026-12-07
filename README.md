@@ -35,6 +35,16 @@ Finally, interactive Power BI dashboards provide analytical insights into vehicl
 - Create interactive Power BI dashboards to visualize vehicle conditions, fault distributions, and relevant analytical insights.
 - Support better maintenance decisions through data-driven fault analysis and diagnosis.
 
+<h2 align="center">OBD – Vehicle Health & Predictive Fault Detection</h2>
+
+<p align="center">
+  <img 
+    src="https://github.com/nhahub/NHA-5-025/blob/main/OBD%20Vehicle%20Health%20Infographic.png"
+    alt="OBD Vehicle Health Infographic"
+    width="100%"
+  />
+</p>
+
 ## 👥 Team
 
 1. Farida Sherif
